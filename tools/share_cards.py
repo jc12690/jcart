@@ -19,7 +19,7 @@ résumé photo, then run tools/build.py. The quickbio card's words are below,
 because quickbio/index.html is edited by hand.
 
 Needs Google Chrome, Pillow, and an internet connection (the fonts come from
-Google Fonts, like on the live site). Link previews are cached for days to
+Google Fonts; the live site serves the same fonts itself, from assets/fonts/). Link previews are cached for days to
 weeks; LinkedIn's Post Inspector (linkedin.com/post-inspector) refreshes theirs.
 """
 import json, os, subprocess, sys, tempfile, html

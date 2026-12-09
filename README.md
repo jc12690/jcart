@@ -32,12 +32,14 @@ assets/css          site.css (styling) + cursors.css (generated)
 assets/css/cursors.css  generated pixel cursors
 assets/js/site.js   theme switch, hero animation, router, lightbox, command palette
 assets/js/duo.js    every page: fixes for Safari on the folded iPhone Duo (top strip, toolbar color, sideways nudge)
+assets/fonts        every page's fonts, served from this site instead of Google (tools/fonts.py writes them)
 assets/img          .png = 1-bit dither, .jpg = colour (always in pairs)
 tools/build.py      the generator
 tools/dither.py     photo -> the dither/colour pair
 tools/modeling_media.py  photo or clip -> the modeling page's web copies
 tools/icons.py      favicon.svg, favicon.ico, apple-touch-icon.png
 tools/share_cards.py  the link-preview pictures (assets/share.jpg, quickbio/share.jpg)
+tools/fonts.py      copies the Google Fonts into assets/fonts/ and writes fonts.css
 404.html            the System 7 bomb page for addresses that don't exist
 .well-known/security.txt  how to report a security problem; renew its Expires yearly
 _config.yml         publishes .well-known/ and keeps EDITING.md, README.md, content/, and tools/ off the live site

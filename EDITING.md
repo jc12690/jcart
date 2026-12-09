@@ -23,6 +23,7 @@ python3 tools/build.py
 | Log a Hack The Box machine or module | `content/htb.json` | run the build |
 | Add a photo | `python3 tools/dither.py <photo> <name>` | reference `<name>`, run the build |
 | Change colors, spacing, fonts | `assets/css/site.css` | nothing — refresh |
+| Add a font or weight | `tools/fonts.py` → `FAMILIES`, then `python3 tools/fonts.py` | refresh |
 | Change how something behaves | `assets/js/site.js` | nothing — refresh |
 | Update the link-preview picture | `python3 tools/share_cards.py` | run the build (Recipe 11) |
 | Renew security.txt (once a year) | `.well-known/security.txt` → `Expires` | commit (Recipe 11) |
@@ -46,6 +47,7 @@ python3 tools/build.py
 │   ├── css/site.css        ← all styling
 │   ├── js/site.js          ← all behaviour
 │   ├── js/duo.js           ← every page: the iPhone Duo fixes (Design Notes)
+│   ├── fonts/              ← every page's fonts, served from this site (tools/fonts.py)
 │   ├── img/                ← .png = dithered, .jpg = colour (pairs!)
 │   └── share.jpg           ← the homepage's link-preview picture
 ├── tools/
@@ -53,6 +55,7 @@ python3 tools/build.py
 │   ├── dither.py           ← photo → the .png/.jpg pair
 │   ├── icons.py            ← the favicon and home-screen icon
 │   ├── share_cards.py      ← the homepage and quickbio link-preview pictures
+│   ├── fonts.py            ← copies the Google Fonts into assets/fonts/
 │   └── modeling_media.py   ← photo or clip → the modeling page's web copies
 ├── media/                  ← your original photo library (untouched)
 ├── files/                  ← résumé + PDFs

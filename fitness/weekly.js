@@ -47,7 +47,8 @@ var JC_PLAYLISTS = [
   {w:32, name:"SLT #32",   url:"https://music.apple.com/us/playlist/slt-32/pl.u-jV896GNuqy1yqv"},
   {w:33, name:"SLT #33",   url:"https://music.apple.com/us/playlist/slt-33/pl.u-8aAVM5ycaKLKaP"},
   {w:34, name:"SLT #34",   url:"https://music.apple.com/us/playlist/slt-34/pl.u-WabZ14VfvDlDvr", fav:true},
-  {w:35, name:"SLT #35",   url:"https://music.apple.com/us/playlist/slt-35/pl.u-NpXmbe7Ip3g3p1", latest:true},
+  {w:35, name:"SLT #35",   url:"https://music.apple.com/us/playlist/slt-35/pl.u-NpXmbe7Ip3g3p1"},
+  {w:36, name:"SLT #36",   url:"https://music.apple.com/us/playlist/slt-36/pl.u-GgA5xvaF8K1K8R", latest:true},
 ];
 
 /* ============================================================================
@@ -98,4 +99,7 @@ var JC_MEGA_MOVES = [
     { date: "2026-11-30", move: "Reverse Snake",
         url: "https://www.instagram.com/reel/DgX3d4juK0M/",
         clip: "media/mmm-2026-11-30.mp4" },
+    { date: "2026-12-07", move: "Chest Opener",
+        url: "https://www.instagram.com/p/DgsPikNOGfj/",
+        clip: "media/mmm-2026-12-07.mp4" },
 ];
