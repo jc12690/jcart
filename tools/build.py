@@ -398,7 +398,7 @@ R, P, CN, CO = S['resume'], S['pilates'], S['connect'], S['colophon']
 
 role_cards = ''
 for r in S['roles']:
-    c = f'var(--{r["color"]})'
+    c = f'var(--{r["color"]});--ci:var(--{r["color"]}-ink)'
     if r.get('enabled') and r.get('href'):
         role_cards += (f'<li><a class="role" href="{esc(r["href"])}" style="--c:{c}">'
                        f'<span class="top"><span class="sq"></span>'
@@ -487,7 +487,20 @@ page = f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{if(localStorage.getItem("jc-theme")==="light")document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script>
+<script>
+/* Theme: the visitor's pick (jc-theme) if they made one, else the device's
+   light or dark setting, followed live until they pick. Picking what the device
+   already uses clears the pick, so the site follows the device again. Each
+   page's THEME switch calls jcTheme.toggle() and listens for "jc-theme". */
+(function(){{var d=document,de=d.documentElement,K="jc-theme",mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
+function saved(){{try{{var s=localStorage.getItem(K);return s==="light"||s==="dark"?s:null}}catch(e){{return null}}}}
+function device(){{return mq&&mq.matches?"light":"dark"}}
+function apply(t){{if(t==="light")de.setAttribute("data-theme","light");else de.removeAttribute("data-theme");try{{d.dispatchEvent(new Event("jc-theme"))}}catch(e){{}}}}
+apply(saved()||device());
+if(mq){{var f=function(){{if(!saved())apply(device())}};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)}}
+window.jcTheme={{toggle:function(){{var t=de.getAttribute("data-theme")==="light"?"dark":"light";try{{if(t===device())localStorage.removeItem(K);else localStorage.setItem(K,t)}}catch(e){{}}apply(t)}}}};
+}})();
+</script>
 <script src="assets/js/duo.js"></script>
 <title>{esc(S['site']['title'])}</title>
 <meta name="description" content="{esc(DESCRIPTION)}">

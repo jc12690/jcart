@@ -240,7 +240,7 @@ a.role:hover{border-color:var(--c); transform:translateY(-3px);
 .role .ttl{font-size:clamp(15px,1.7vw,19px); font-weight:500; letter-spacing:-.02em}
 .role .sub{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em;
   text-transform:uppercase; color:var(--dim)}
-.role .go2{margin-left:auto; font-family:var(--mono); color:var(--c); transition:transform .25s}
+.role .go2{margin-left:auto; font-family:var(--mono); color:var(--ci,var(--c)); transition:transform .25s}
 a.role:hover .go2{transform:translateX(4px)}
 .role.soon{cursor:default}
 .role.soon .ttl{color:var(--dim)}

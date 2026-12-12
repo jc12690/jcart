@@ -103,11 +103,9 @@ var JC_MODELING = [
     tog.setAttribute("aria-label", label); tog.title = label;
   }
   tog.addEventListener("click", function(){
-    var light = root.getAttribute("data-theme") === "light";
-    if(light) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", "light");
-    try{ localStorage.setItem("jc-theme", light ? "dark" : "light"); }catch(e){}
-    syncTog();
+    if(window.jcTheme) jcTheme.toggle();
   });
+  document.addEventListener("jc-theme", syncTog);
   syncTog();
 
   /* ---------- clock ---------- */

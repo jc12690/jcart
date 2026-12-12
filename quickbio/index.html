@@ -18,7 +18,20 @@
 <link rel="icon" href="/fitness/favicon.ico?v=3" sizes="32x32">
 <link rel="icon" href="/fitness/favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/fitness/apple-touch-icon.png?v=3">
-<script>try{if(localStorage.getItem("jc-theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<script>
+/* Theme: the visitor's pick (jc-theme) if they made one, else the device's
+   light or dark setting, followed live until they pick. Picking what the device
+   already uses clears the pick, so the site follows the device again. Each
+   page's THEME switch calls jcTheme.toggle() and listens for "jc-theme". */
+(function(){var d=document,de=d.documentElement,K="jc-theme",mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
+function saved(){try{var s=localStorage.getItem(K);return s==="light"||s==="dark"?s:null}catch(e){return null}}
+function device(){return mq&&mq.matches?"light":"dark"}
+function apply(t){if(t==="light")de.setAttribute("data-theme","light");else de.removeAttribute("data-theme");try{d.dispatchEvent(new Event("jc-theme"))}catch(e){}}
+apply(saved()||device());
+if(mq){var f=function(){if(!saved())apply(device())};if(mq.addEventListener)mq.addEventListener("change",f);else if(mq.addListener)mq.addListener(f)}
+window.jcTheme={toggle:function(){var t=de.getAttribute("data-theme")==="light"?"dark":"light";try{if(t===device())localStorage.removeItem(K);else localStorage.setItem(K,t)}catch(e){}apply(t)}};
+})();
+</script>
 <script src="/assets/js/duo.js"></script>
 <script>
 (function(){

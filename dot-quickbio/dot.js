@@ -3,7 +3,7 @@
   var $  = function(id){ return document.getElementById(id); };
 
   /* ---------- theme: same key and behavior as the homepage (site.js) ---------- */
-  var TK = "jc-theme", root = document.documentElement, tog = $("themeTog");
+  var root = document.documentElement, tog = $("themeTog");
   function syncTog(){
     var light = root.getAttribute("data-theme") === "light";
     tog.setAttribute("aria-pressed", light ? "true" : "false");
@@ -12,12 +12,9 @@
     tog.setAttribute("title", label);
   }
   syncTog();
+  document.addEventListener("jc-theme", syncTog);
   tog.addEventListener("click", function(){
-    var t = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-    if(t === "light") root.setAttribute("data-theme", "light");
-    else root.removeAttribute("data-theme");
-    try{ localStorage.setItem(TK, t); }catch(e){}
-    syncTog();
+    if(window.jcTheme) jcTheme.toggle();
   });
 
   function tick(){

@@ -15,11 +15,10 @@
     tog.setAttribute("aria-label", label); tog.title = label;
   }
   tog.addEventListener("click", function(){
-    var light = root.getAttribute("data-theme") === "light";
-    if(light) root.removeAttribute("data-theme"); else root.setAttribute("data-theme","light");
-    try{ localStorage.setItem("jc-theme", light ? "dark" : "light"); }catch(e){}
-    syncTog(); readColors(); dirty = true;
+    if(window.jcTheme) jcTheme.toggle();
   });
+  /* a click, or the device switching while the visitor hasn't picked */
+  document.addEventListener("jc-theme", function(){ syncTog(); readColors(); dirty = true; });
   syncTog();
 
   /* ---------- clock ---------- */

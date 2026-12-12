@@ -674,16 +674,27 @@ Change `--sec` in one place and every eyebrow, pill, hover, button, and metric
 across the whole site follows. Each section sets `--accent` to one of these,
 which is how the Pilates section goes teal without any duplicated rules.
 
-The site ships **dark by default with an opt-in light mode**. Dark is what a CRT
-is; light is what a System 7 desktop and a MacPaint canvas actually were, so both
-are honest to the homage.
+The site has **a dark and a light mode, and follows the device** (since December
+2026; it used to be dark unless you picked light). Dark is what a CRT is; light
+is what a System 7 desktop and a MacPaint canvas actually were, so both are
+honest to the homage.
 
 Light mode lives in the `:root[data-theme="light"]` block directly under the dark
-tokens. It is reached **only** by the THEME switch in the menu bar, never by
-`prefers-color-scheme` - a visitor on a light-mode OS still gets dark first. The
-choice is saved to `localStorage` under `jc-theme`, and a tiny inline script in
-`<head>` (emitted by `tools/build.py`) applies it before the page paints so there
-is no flash of the wrong theme.
+tokens. A small inline script at the top of every page's `<head>` (emitted by
+`tools/build.py` for the homepage, pasted by hand on the others, so keep them
+identical) decides before the page paints, so there is no flash of the wrong
+theme:
+
+* If the visitor picked a theme with the THEME switch, that pick, saved in
+  `localStorage` under `jc-theme`.
+* Otherwise the device's setting (`prefers-color-scheme`), and the page follows
+  it live: a phone that goes dark at sunset takes the site with it.
+* Picking the theme the device already uses deletes the saved pick, so the site
+  goes back to following the device.
+* Without JavaScript, or on a browser with no light or dark setting, it's dark.
+
+Each page's THEME switch calls `jcTheme.toggle()` and redraws itself on the
+`jc-theme` event, which also fires when the device switches.
 
 Three things to know if you edit colours:
 

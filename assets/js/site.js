@@ -9,11 +9,12 @@
   if("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   /* ---------- theme -------------------------------------------------------
-     Dark is the default and prefers-color-scheme is deliberately NOT consulted:
-     light is opt-in only. <head> already stamped data-theme before first paint,
-     so this just syncs the control and handles clicks. Wired up first, before
-     anything else in this IIFE, so a failure further down can't strand it. */
-  var TK = "jc-theme", root = document.documentElement, tog = $("themeTog");
+     The script in <head> picks the theme before first paint (the visitor's
+     pick, else the device's setting) and follows the device until they pick,
+     so this just syncs the control and hands clicks to jcTheme.toggle(). Wired
+     up first, before anything else in this IIFE, so a failure further down
+     can't strand it. */
+  var root = document.documentElement, tog = $("themeTog");
   function syncTog(){
     if(!tog) return;
     var light = root.getAttribute("data-theme") === "light";
@@ -22,15 +23,10 @@
     tog.setAttribute("aria-label", label);
     tog.setAttribute("title", label);
   }
-  function setTheme(t){
-    if(t === "light") root.setAttribute("data-theme", "light");
-    else root.removeAttribute("data-theme");
-    try{ localStorage.setItem(TK, t); }catch(e){}
-    syncTog();
-  }
   syncTog();
+  document.addEventListener("jc-theme", syncTog);
   if(tog) tog.addEventListener("click", function(){
-    setTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light");
+    if(window.jcTheme) jcTheme.toggle();
   });
 
   var NY = "America/New_York";

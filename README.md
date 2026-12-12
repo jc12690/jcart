@@ -62,5 +62,7 @@ privacy.html        redirect to the Retrac Labs privacy policy on retraclabs.co
 - The SSH key `jc12690` sits in this folder and is gitignored. Keep it that way.
 - Analytics is Cloudflare Web Analytics, cookieless, so the site has no consent
   banner. Token lives in `content/site.json` under `site.analytics_token`.
-- Dark is the default theme; light is opt-in via the menu-bar THEME switch and
-  is stored in `localStorage` as `jc-theme`. See EDITING.md for the token rules.
+- The theme follows the device's light or dark setting until the visitor picks
+  one with the THEME switch, which is stored in `localStorage` as `jc-theme`
+  (picking what the device already uses clears it). Dark is the fallback. See
+  EDITING.md for the token rules.
