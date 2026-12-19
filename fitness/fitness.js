@@ -18,7 +18,7 @@
     if(window.jcTheme) jcTheme.toggle();
   });
   /* a click, or the device switching while the visitor hasn't picked */
-  document.addEventListener("jc-theme", function(){ syncTog(); readColors(); dirty = true; });
+  document.addEventListener("jc-theme", function(){ syncTog(); readColors(); dirty = true; wake(); });
   syncTog();
 
   /* ---------- clock ---------- */
@@ -79,11 +79,15 @@
   $("rep").addEventListener("click", function(){
     if(RM) return;
     queue = [3, 2, 1, 0, 0, 1, 2, 3, 4];
+    wake();
   });
-  /* ---------- videos: autoplay, muted, looping, like the old modeling page,
-     but each one plays only while it is on screen and pauses when it leaves,
-     so a phone is never decoding clips nobody can see. Reduced motion: none
-     play, and each shows its first frame instead. */
+  /* ---------- videos: muted and looping, like the old modeling page, but
+     each one loads only as it nears the screen, plays while it is there, and
+     pauses when it leaves, so nobody downloads or decodes clips they can't
+     see. Only the class video at the top carries the autoplay attribute: on
+     any other clip it makes the browser download the whole file the moment
+     the page opens, whatever preload says. Reduced motion: none play, and
+     each shows its poster instead. */
   var onScreen = "IntersectionObserver" in window ? new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       var v = e.target;
@@ -92,7 +96,7 @@
         var p = v.play(); if(p && p.catch) p.catch(function(){});
       } else { v.pause(); }
     });
-  }, {threshold:0.15}) : null;
+  }, {rootMargin:"25% 0px"}) : null;
   function watchVideo(v){
     if(RM){ v.autoplay = false; v.removeAttribute("autoplay"); v.pause(); return; }
     if(onScreen){ onScreen.observe(v); }
@@ -141,7 +145,7 @@
   }
 
   /* ---------- color shift onto the floor ---------- */
-  var backdrop = $("backdrop"), floor = $("book"), cGround, cFloor;
+  var backdrop = $("backdrop"), floor = $("book"), cGround, cFloor, lastShade = "";
   function hexRgb(h){ h = h.trim().replace("#", ""); if(h.length === 3) h = h.replace(/(.)/g, "$1$1");
     return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
   function readColors(){
@@ -153,7 +157,9 @@
     var t = (innerHeight * 0.72 - r.top) / (innerHeight * 0.5);
     t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
     var c = cGround.map(function(v, i){ return Math.round(v + (cFloor[i] - v) * t); });
-    backdrop.style.backgroundColor = "rgb(" + c.join(",") + ")";
+    /* the backdrop fills the screen, so repaint it only when its color changes */
+    var shade = "rgb(" + c.join(",") + ")";
+    if(shade !== lastShade){ lastShade = shade; backdrop.style.backgroundColor = shade; }
   }
 
   /* ---------- playlist rail ---------- */
@@ -234,16 +240,28 @@
 
   /* ---------- this week's player: Apple's embed, themed to match ----------
      Apple's player takes a theme, so it follows the site: dark in dark mode,
-     light in light mode, and it swaps when THEME is flipped. It loads lazily,
-     as the section comes near. Note for the privacy page: Apple sets a geo
-     cookie and stores an analytics client ID (mtClientId) when it loads. */
+     light in light mode, and it swaps when THEME is flipped. It's a whole web
+     app, so it waits until the section is within half a screen: the iframe's
+     own loading="lazy" started it as soon as the page opened. The box keeps
+     the player's height meanwhile, so nothing below it moves when it arrives.
+     Note for the privacy page: Apple sets a geo cookie and stores an
+     analytics client ID (mtClientId) when it loads. */
   var embedBox = $("plEmbed"), playerMeta = $("playerMeta"), pdot = $("pdot"), embedTimer = 0;
+  var embedNear = !("IntersectionObserver" in window);
   function mode(){ return root.getAttribute("data-theme") === "light" ? "light" : "dark"; }
   function embedUrl(u){
     return String(u).replace("https://music.apple.com/", "https://embed.music.apple.com/") + "?theme=" + mode();
   }
+  if(!embedNear){
+    var nearPlayer = new IntersectionObserver(function(es){
+      if(!es[0].isIntersecting) return;
+      nearPlayer.disconnect(); embedNear = true; showEmbed(WEEKS[sel]);
+    }, {rootMargin:"50% 0px"});
+    nearPlayer.observe(embedBox);
+  }
   function showEmbed(x){
     playerMeta.textContent = x.name + " \u00B7 " + mmddyy(mondayOf(x));
+    if(!embedNear) return;
     var f = embedBox.querySelector("iframe");
     if(!f){
       f = document.createElement("iframe");
@@ -314,10 +332,11 @@
         lastLive = count;
         html += '<li class="mm live"><a class="mm-card" href="' + esc(m.url) + '" target="_blank" rel="noopener">' +
           /* the poster is a same-named .jpg beside the clip, so a card still shows you
-             when autoplay is blocked (an iPhone in Low Power Mode blocks it) */
-          (m.clip ? '<video class="mm-img" src="' + esc(m.clip) + '" poster="' +
+             when autoplay is blocked (an iPhone in Low Power Mode blocks it). No
+             autoplay attribute: see "videos" above. */
+          (m.clip ? '<video class="mm-img" src="' + esc(m.clip) + '" data-poster="' +
             esc(m.img || String(m.clip).replace(/\.mp4$/i, ".jpg")) + '"' +
-            ' autoplay muted loop playsinline preload="none" aria-hidden="true"></video>'
+            ' muted loop playsinline preload="none" aria-hidden="true"></video>'
           : m.img ? '<img class="mm-img" src="' + esc(m.img) + '" alt="" loading="lazy">' : "") +
           '<span class="mm-date">' + (d ? label(d) : "Mega Move Monday") + "</span>" +
           '<span class="mm-move">' + esc(m.move || "This Week\u2019s Move") + "</span>" +
@@ -333,6 +352,19 @@
     for(var i = 0; i < need; i++){ html += placeholder(cursor, null, today); cursor = addDays(cursor, 7); }
     mmm.innerHTML = html;
     [].forEach.call(mmm.querySelectorAll("video"), watchVideo);
+    /* the posters wait too, until the shelf is near, then arrive together, so a
+       new clip each Monday doesn't make the page heavier when it opens */
+    function posters(){
+      [].forEach.call(mmm.querySelectorAll("video[data-poster]"), function(v){
+        v.poster = v.getAttribute("data-poster"); v.removeAttribute("data-poster");
+      });
+    }
+    if("IntersectionObserver" in window){
+      var shelf = new IntersectionObserver(function(es){
+        if(es[0].isIntersecting){ shelf.disconnect(); posters(); }
+      }, {rootMargin:"50% 0px"});
+      shelf.observe(mmm);
+    } else posters();
     if(lastLive > 0){
       var el = mmm.children[lastLive];
       mmm.scrollLeft = el.offsetLeft - mmm.offsetLeft;
@@ -408,7 +440,7 @@
     clearTimeout(lbTimer);
     lbLevel = RM ? 4 : 0;
     lbCv.classList.toggle("clear", RM);
-    if(!RM) lbStep();
+    if(!RM){ lbStep(); wake(); }
   }
   function lbStep(){
     lbTimer = setTimeout(function(){
@@ -486,23 +518,49 @@
     try{ navigator.clipboard.writeText(addr).then(done, fallback); }catch(e){ fallback(); }
   });
 
-  /* ---------- one loop drives everything ---------- */
-  var dirty = true, lastY = -1;
+  /* ---------- one loop drives everything, and rests when it can ----------
+     It runs every frame only while something on screen is moving: the giant
+     type, a mosaic sharpening, or the page scrolling. Otherwise it sleeps, and
+     a timer wakes it once a beat while the count or the player is on screen,
+     so an old computer isn't drawing what nobody can see. The four-count
+     intro and One More Rep always play out. */
+  var dirty = true, lastY = -1, raf = 0, beatTimer = 0;
+  var seen = {count: true, type: true, player: false};
+  function wake(){ if(!raf) raf = requestAnimationFrame(frame); }
   function frame(now){
+    raf = 0;
+    var more = false;
     if(!RM){
-      var n = Math.floor((now - t0) / BEAT);
-      if(n >= 0 && n !== lastBeat){ lastBeat = n; onBeat(n); }
-      marquee(now, scrollY);
+      var n = Math.floor((performance.now() - t0) / BEAT);
+      if(n >= 0 && n !== lastBeat && (n < 4 || queue.length || seen.count || seen.player)){ lastBeat = n; onBeat(n); }
+      if(seen.type){ marquee(now, scrollY); more = true; }
     }
-    if(level < 4 || drawing) drawMosaic();
-    if(!lb.hidden && lbLevel < 4) drawLb();
-    if(scrollY !== lastY || dirty){ lastY = scrollY; dirty = false; if(!RM) depth(); shift(); }
-    requestAnimationFrame(frame);
+    if(level < 4 || drawing){ drawMosaic(); more = true; }
+    if(!lb.hidden && lbLevel < 4){ drawLb(); more = true; }
+    if(scrollY !== lastY || dirty){ lastY = scrollY; dirty = false; if(!RM) depth(); shift(); more = true; }
+    if(more) wake();
   }
-  function relayout(){ sizeCanvas(); measureRows(); layoutLabels(); if(!lb.hidden) sizeLb(); dirty = true; }
+  function beatClock(){
+    clearTimeout(beatTimer);
+    if(RM || !(seen.count || seen.player)) return;
+    var d = performance.now() - t0, wait = d < 0 ? -d : BEAT - d % BEAT;
+    beatTimer = setTimeout(function(){ wake(); beatClock(); }, wait + 4);
+  }
+  if("IntersectionObserver" in window){
+    var parts = [[countNum, "count"], [r1.parentNode, "type"], [pdot, "player"]];
+    var watch = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        parts.forEach(function(p){ if(p[0] === e.target) seen[p[1]] = e.isIntersecting; });
+      });
+      beatClock(); wake();
+    });
+    parts.forEach(function(p){ watch.observe(p[0]); });
+  }
+  function relayout(){ sizeCanvas(); measureRows(); layoutLabels(); if(!lb.hidden) sizeLb(); dirty = true; wake(); }
   addEventListener("resize", relayout);
+  addEventListener("scroll", wake, {passive:true});
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   readColors(); relayout();
   if(RM){ cv.classList.add("clear"); }
-  requestAnimationFrame(frame);
+  beatClock(); wake();
 })();

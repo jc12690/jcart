@@ -50,11 +50,13 @@ img,video{max-width:100%; display:block}
    page instead of pressing a button) and 0 everywhere else. See
    /assets/js/duo.js. */
 :root{--top-inset:calc(env(safe-area-inset-top,0px) + var(--duo-top,0px))}
+/* nearly solid, with no backdrop blur: an older Mac redraws a blur every frame
+   that anything moves under the bar */
 .bar{position:fixed; top:0; left:0; right:0; z-index:70;
   display:flex; align-items:center; gap:16px;
   padding:var(--top-inset) clamp(16px,3vw,28px) 0; height:calc(36px + var(--top-inset));
   font-family:var(--pix); font-size:10px; letter-spacing:.05em; color:var(--dim);
-  background:color-mix(in srgb,var(--ground) 86%,transparent); backdrop-filter:blur(10px);
+  background:color-mix(in srgb,var(--ground) 94%,transparent);
   border-bottom:1px solid var(--rule)}
 .bar a{color:var(--dim); text-decoration:none; transition:color .2s}
 .bar a:hover{color:var(--ink)}
@@ -214,7 +216,8 @@ img,video{max-width:100%; display:block}
 @keyframes ptick{0%{opacity:1; box-shadow:0 0 10px var(--teal)}100%{opacity:.5; box-shadow:none}}
 .player-meta{margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font-family:var(--mono); font-size:11px; letter-spacing:.02em; color:var(--ink)}
-.player-screen{position:relative; padding:12px; background:var(--ground)}
+/* min-height holds the player's 450px until Apple's iframe arrives */
+.player-screen{position:relative; padding:12px; min-height:474px; background:var(--ground)}
 /* sits behind the iframe; Apple's player covers it once it paints */
 .player-screen::before{content:"LOADING APPLE MUSIC\2026"; position:absolute; inset:12px; display:grid; place-items:center;
   font-family:var(--pix); font-size:9px; letter-spacing:.12em; color:var(--dim)}
@@ -317,7 +320,8 @@ body.lb-lock{overflow:hidden}
   aspect-ratio:9/16; padding:18px; overflow:hidden; text-decoration:none; color:var(--ink);
   border:1px solid var(--rule);
   background:radial-gradient(circle,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.6px) 0 0/12px 12px,var(--panel)}
-.mm-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+/* black until the poster arrives, like footage, so the card's light text reads in either theme */
+.mm-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000}
 /* a scrim so the move name stays legible over the footage */
 .mm.live .mm-card::before{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
   background:linear-gradient(0deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.2) 42%,transparent 62%)}

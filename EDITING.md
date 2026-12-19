@@ -375,8 +375,11 @@ inside what GitHub Pages allows. If you ever clear out old clips,
 delete the entry's `clip` line too, and the card falls back to plain type.
 For a still instead of a clip, use `img: "media/your-cover.jpg"`.
 
-Every video on the page plays only while it is on screen, and none play for
-visitors who have asked their device to reduce motion.
+Every video on the page loads only as a visitor scrolls near it, plays only
+while it is on screen, and none play for visitors who have asked their device
+to reduce motion. The shelf's posters wait until the shelf is near too, so a
+new clip each Monday doesn't make the page any slower to open. Apple's player
+waits the same way, until Playlists is near.
 
 The row links to Instagram instead of embedding posts, on purpose: an embedded
 post loads Meta's tracking scripts, which would put a consent banner back on
@@ -418,7 +421,9 @@ its `href` to the `-lg` file, its `data-size` to that file's width and height
 (`sips -g pixelWidth -g pixelHeight fitness/media/NAME-lg.jpg` prints them),
 and the image's `src`, `width`, `height`, `alt`, and caption. For a clip, the
 tile plays a 540-wide copy and the viewer a 720-wide `-lg.mp4`, with
-`data-lb="video"` and a `data-poster`; the Class tile shows the pattern. Tiles
+`data-lb="video"` and a `data-poster`; the Class tile shows the pattern. Give a
+clip `preload="none"` and no `autoplay`: the page starts it when it's near, and
+`autoplay` would make every visitor download it the moment the page opens. Tiles
 are placed by class (`t1` through `t5` in `fitness.css`), so a sixth one needs
 a spot there too.
 
