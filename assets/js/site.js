@@ -163,6 +163,8 @@
     hero.style.opacity    = String(1 - c01((h - 0.18)/0.82));
     hero.style.filter     = h > 0.02 ? "blur(" + (h*h*4.2).toFixed(2) + "px)" : "none";
     hero.style.visibility = h >= 1 ? "hidden" : "visible";
+    /* a layer hint only mid-zoom; see .heroBlock in site.css */
+    hero.style.willChange = h > 0 && h < 1 ? "transform, opacity, filter" : "auto";
     cue.style.opacity     = String(c01(1 - p*9));
     var barOn = p > 0.34;
     menubar.classList.toggle("on", barOn);

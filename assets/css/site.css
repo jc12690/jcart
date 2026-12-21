@@ -190,7 +190,10 @@ body{margin:0; background:var(--void); color:var(--ink);
 .stageInner{position:relative; height:100%}
 .heroBlock{position:absolute; inset:0; display:flex; flex-direction:column;
   align-items:center; justify-content:center; gap:clamp(14px,2.6vh,30px);
-  padding:0 4vw; transform-origin:50% 50%; will-change:transform,opacity,filter}
+  padding:0 4vw; transform-origin:50% 50%}
+/* no will-change here: draw() sets it only while the scroll zoom runs. Held from
+   the first frame, iPhone Safari sometimes kept showing this layer as it looked
+   before the write-on (blank) until a tap made it repaint. */
 
 .scriptWrap{position:relative; display:inline-block}
 .script{font-family:var(--script); font-weight:400;
