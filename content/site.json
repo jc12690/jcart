@@ -453,7 +453,7 @@
       "title": "Founder",
       "org": "Retrac Labs",
       "when": "2025–Present",
-      "summary": "Retrac Labs is my independent studio for privacy-first Mac and iPhone apps. Three are on the App Store, and each keeps what you give it on your own device: no accounts, no cloud, and on the Mac, no way for the app to reach the network at all.",
+      "summary": "Retrac Labs is my independent studio for privacy-first Mac and iPhone apps. Three are on the App Store, and each keeps what you give it on your own device: no accounts, no servers of our own, and on the Mac, no way for the app to reach the network at all. Apunte can also sync, if you turn it on, in locked copies only your own devices can open.",
       "tags": [
         "Privacy",
         "Threat Modeling",
@@ -468,24 +468,25 @@
       },
       "problem": [
         "Most apps that handle sensitive data, from voice recordings to clipboard history to cycle logs, send a copy somewhere: a server, an analytics vendor, a cloud backup. Every copy is another place it can leak, be sold, or be handed over. Cycle logs show the stakes most plainly, since in the US, health data held by an app company can be subpoenaed.",
-        "Retrac Labs starts from the opposite assumption: the safest copy of your data is the only one, on your own device, and a privacy promise should be something you can check rather than take on faith."
+        "Retrac Labs starts from the opposite assumption: the only copy of your data anyone can read should be on your own devices, and a privacy promise should be something you can check rather than take on faith."
       ],
       "included": [
-        "Apunte for Mac: transcription of recordings, calls, and meetings, run entirely on the Mac, with on-device summaries and a Touch ID lock",
+        "Apunte for Mac, iPhone, and iPad: transcription of recordings, calls, and meetings, run entirely on the device, with on-device summaries and a Touch ID or Face ID lock",
+  "Optional sync for Apunte through your own iCloud Drive, locked on your device first with a key only your devices have: Apple stores it but can't read it, and Retrac Labs never receives it",
         "Retazo for Mac: clipboard history that skips password-manager copies, lets one-time codes fade after five minutes, and strips tracking tags from links",
         "Amparo for iPhone: cycle tracking with no account or cloud, kept out of iCloud Backup by default, with Discreet Mode and an encrypted AirDrop transfer to a new phone",
         "Mac apps shipped without the outgoing-network entitlement, so their own code cannot open a connection, which anyone can confirm with codesign",
         "Product, design, engineering, and App Store releases, from first commit to shipped update"
       ],
       "impact": [
-        "Three apps are live on the App Store as of October 2026, and each has already shipped several updates. Every privacy claim is built to be checked rather than trusted: one codesign command shows the Mac apps can't reach the network, and Amparo's data stays out of the cloud unless the user chooses otherwise. It's security work aimed at the user's side of the threat model: decide what could be taken, then make sure it never leaves the device."
+        "Three apps are live on the App Store as of October 2026, and each has already shipped several updates. Every privacy claim is built to be checked rather than trusted: one codesign command shows the Mac apps can't reach the network, Amparo's data stays out of the cloud unless the user chooses otherwise, and Apunte's sync hands Apple only locked files it can't open. It's security work aimed at the user's side of the threat model: decide what could be taken, then make sure it never leaves the device in a form anyone else can read."
       ],
       "stack": [
-        "Swift, SwiftUI, and SwiftData: all three apps, with data stored only on the device",
+        "Swift, SwiftUI, and SwiftData: all three apps, with data stored on the device",
         "App Sandbox entitlements: the Mac apps ship with no network access, checkable with codesign",
         "Speech and Foundation Models: Apunte's transcription and summaries, run on the Mac",
         "Vision: text read from Retazo's screenshot clips, on the Mac",
-        "CryptoKit and LocalAuthentication: encryption, and Apunte's Touch ID lock",
+        "CryptoKit, Apple Encrypted Archive, and LocalAuthentication: encryption, including Apunte's locked sync, and Apunte's Touch ID and Face ID lock",
         "WidgetKit, ActivityKit, and App Intents: Amparo's widgets, Live Activity, and Siri",
         "StoreKit: one-time purchases and subscriptions"
       ],
@@ -495,11 +496,11 @@
         {
           "heading": "Check It Yourself",
           "paragraphs": [
-            "Every Mac app declares what it's allowed to do, and Apple signs that declaration into the app. Anyone can read it. Here's Apunte 1.3:"
+            "Every Mac app declares what it's allowed to do, and Apple signs that declaration into the app. Anyone can read it. Here's Apunte 1.7, the version that added sync:"
           ],
           "code": "$ codesign -d --entitlements - --xml /Applications/Apunte.app | plutil -p -\n{\n  \"com.apple.application-identifier\" => \"2JC8Y26788.com.retraclabs.apunte\"\n  \"com.apple.developer.team-identifier\" => \"2JC8Y26788\"\n  \"com.apple.security.app-sandbox\" => true\n  \"com.apple.security.device.audio-input\" => true\n  \"com.apple.security.files.user-selected.read-only\" => true\n  \"com.apple.security.files.user-selected.read-write\" => true\n}",
           "after": [
-            "Apunte asks for the sandbox, the microphone, and files you choose. Retazo 2.1 asks for the sandbox and files you choose. Neither carries `com.apple.security.network.client`, the entitlement a sandboxed Mac app needs to open a network connection, so neither can send what it holds anywhere."
+            "Apunte asks for the sandbox, the microphone, and files you choose. Retazo 2.1 asks for the sandbox and files you choose. Neither carries `com.apple.security.network.client`, the entitlement a sandboxed Mac app needs to open a network connection, so neither can send what it holds anywhere on its own. Apunte's sync doesn't need to: it writes locked files to a folder you pick, normally in iCloud Drive, and macOS carries them the way it carries any file you save there."
           ]
         },
         {
