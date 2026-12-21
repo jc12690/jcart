@@ -48,7 +48,10 @@ var JC_PLAYLISTS = [
   {w:33, name:"SLT #33",   url:"https://music.apple.com/us/playlist/slt-33/pl.u-8aAVM5ycaKLKaP"},
   {w:34, name:"SLT #34",   url:"https://music.apple.com/us/playlist/slt-34/pl.u-WabZ14VfvDlDvr", fav:true},
   {w:35, name:"SLT #35",   url:"https://music.apple.com/us/playlist/slt-35/pl.u-NpXmbe7Ip3g3p1"},
-  {w:36, name:"SLT #36",   url:"https://music.apple.com/us/playlist/slt-36/pl.u-GgA5xvaF8K1K8R", latest:true},
+  {w:36, name:"SLT #36",   url:"https://music.apple.com/us/playlist/slt-36/pl.u-GgA5xvaF8K1K8R"},
+  /* No playlist for the week of 12/14/26, so from #37 on the count runs a week behind:
+     give each new week its own date (#38 is 2026-12-28, and so on). */
+  {w:37, name:"SLT #37",   url:"https://music.apple.com/us/playlist/slt-37/pl.u-GgA5xaBC8K1K8R", date:"2026-12-21", latest:true},
 ];
 
 /* ============================================================================
@@ -102,4 +105,7 @@ var JC_MEGA_MOVES = [
     { date: "2026-12-07", move: "Chest Opener",
         url: "https://www.instagram.com/p/DgsPikNOGfj/",
         clip: "media/mmm-2026-12-07.mp4" },
+    { date: "2026-12-21", move: "Spider Kick",
+        url: "https://www.instagram.com/reel/DhOquMSuLO1/",
+        clip: "media/mmm-2026-12-21.mp4" },
 ];
