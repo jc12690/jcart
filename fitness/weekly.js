@@ -108,4 +108,7 @@ var JC_MEGA_MOVES = [
     { date: "2026-12-21", move: "Spider Kick",
         url: "https://www.instagram.com/reel/DhOquMSuLO1/",
         clip: "media/mmm-2026-12-21.mp4" },
+    { date: "2026-12-28", move: "Plank to Pike",
+        url: "https://www.instagram.com/reel/DhghXy8O7MZ/",
+        clip: "media/mmm-2026-12-28.mp4" },
 ];
